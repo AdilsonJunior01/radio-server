@@ -4,7 +4,7 @@ const WebSocket = require("ws");
 const port = process.env.PORT || 3000;
 
 const server = http.createServer((req, res) => {
-  res.writeHead(200);
+  res.writeHead(200, { "Content-Type": "text/plain" });
   res.end("Radio server running");
 });
 
@@ -18,16 +18,18 @@ wss.on("connection", (ws) => {
   clients.push(ws);
 
   ws.on("message", (message) => {
+    console.log("Mensagem recebida");
+
     clients.forEach((client) => {
-      if (client !== ws && client.readyState === WebSocket.OPEN) {
+      if (client.readyState === WebSocket.OPEN) {
         client.send(message);
       }
     });
   });
 
   ws.on("close", () => {
-    clients = clients.filter((c) => c !== ws);
     console.log("Cliente desconectado");
+    clients = clients.filter((c) => c !== ws);
   });
 });
 
